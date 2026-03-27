@@ -660,7 +660,7 @@
         };
 
         const db = new Dexie('FlashcardProDB');
-        db.version(81).stores({
+        db.version(1).stores({
             users: '&name', 
             cards: 'id, user, category, *tags',
             history: '++id, user, date' 
