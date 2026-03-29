@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flashcard Pro - V.1.5.5a </title>
+    <title>Flashcard Pro</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔖</text></svg>">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
@@ -55,6 +55,21 @@
             border-color: #334155;
             background-color: #1e293b;
         }
+
+        /* Mobile Menu Animation */
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-down { animation: slideDown 0.3s ease-out forwards; }
+
+        /* Mobile Responsive Adjustments */
+        @media (max-width: 640px) {
+            main { padding: 1rem; }
+            h1, h2 { font-size: 1.5rem !important; }
+            h3 { font-size: 1.25rem !important; }
+            p { font-size: 0.875rem !important; }
+        }
+
+        /* Ensure nav stays visible properly */
+        nav { min-height: 3.5rem; }
         
     </style>
 </head>
@@ -63,62 +78,100 @@
     <div id="loadingOverlay" class="fixed inset-0 z-[100] bg-slate-900 flex flex-col items-center justify-center text-white">
         <div class="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
         <h2 class="text-xl font-bold animate-pulse">กำลังโหลดข้อมูล...</h2>
-        <p class="text-sm text-slate-400 mt-2">Flashcard Pro 1.5.5a</p>
+        <p class="text-sm text-slate-400 mt-2">Flashcard Pro 1.5.6</p>
     </div>
 
-    <nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b dark:border-slate-800 px-4 md:px-6 py-3 flex justify-between items-center sticky top-0 z-50 transition-colors">
+    <nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b dark:border-slate-800 px-3 sm:px-4 md:px-6 py-2 sm:py-3 flex justify-between items-center sticky top-0 z-50 transition-colors">
         <div class="flex items-center space-x-2 md:space-x-6">
+            <!-- Logo -->
             <div class="flex items-center space-x-2 cursor-pointer group" onclick="toggleView('play')">
-                <div class="bg-indigo-600 p-2.5 rounded-xl text-white shadow-lg shadow-indigo-500/30 group-hover:scale-110 transition-transform"><i class="fas fa-brain"></i></div>
-                <h1 class="text-xl font-bold tracking-tight hidden md:block">Flashcard <span class="text-indigo-600 dark:text-indigo-400">Pro</span>
-                <span class="text-xs bg-emerald-500 text-white px-1.5 py-0.5 rounded ml-1">v1.5.5a</span></h1>
+                <div class="bg-indigo-600 p-2 sm:p-2.5 rounded-lg sm:rounded-xl text-white shadow-lg shadow-indigo-500/30 group-hover:scale-110 transition-transform"><i class="fas fa-brain text-base sm:text-lg"></i></div>
+                <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-tight hidden sm:block">Flashcard <span class="text-indigo-600 dark:text-indigo-400">Pro</span>
+                <span class="text-[10px] sm:text-xs bg-emerald-500 text-white px-1 sm:px-1.5 py-0.5 rounded ml-1">v1.5.6</span></h1>
             </div>
-            <div class="hidden lg:flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
-                <button onclick="toggleView('manage')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm transition flex items-center">
-                    <i class="fas fa-layer-group mr-2 text-indigo-500"></i> <span data-i18n="nav_library">คลังศัพท์</span>
+
+            <!-- Hamburger Menu Button (Mobile Only) - Placed Right After Logo -->
+            <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                <i class="fas fa-bars text-lg"></i>
+            </button>
+
+            <!-- Desktop Menu (Hidden on Mobile) -->
+            <div class="hidden md:flex items-center space-x-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+                <button onclick="toggleView('manage')" class="px-3 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm transition flex items-center">
+                    <i class="fas fa-layer-group mr-1 lg:mr-2 text-indigo-500"></i> <span data-i18n="nav_library" class="hidden lg:inline">คลังศัพท์</span>
                 </button>
-                <button onclick="toggleView('categories')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm transition flex items-center">
-                    <i class="fas fa-tags mr-2 text-purple-500"></i> <span data-i18n="nav_cats">หมวดหมู่</span>
+                <button onclick="toggleView('categories')" class="px-3 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm transition flex items-center">
+                    <i class="fas fa-tags mr-1 lg:mr-2 text-purple-500"></i> <span data-i18n="nav_cats" class="hidden lg:inline">หมวดหมู่</span>
                 </button>
-                <button onclick="toggleView('stats')" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm transition flex items-center">
-                    <i class="fas fa-chart-pie mr-2 text-emerald-500"></i> <span data-i18n="nav_stats">สถิติ</span>
+                <button onclick="toggleView('stats')" class="px-3 lg:px-4 py-2 rounded-xl text-xs lg:text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm transition flex items-center">
+                    <i class="fas fa-chart-pie mr-1 lg:mr-2 text-emerald-500"></i> <span data-i18n="nav_stats" class="hidden lg:inline">สถิติ</span>
                 </button>
             </div>
         </div>
-        <div class="flex items-center space-x-2 md:space-x-3">
-            <select id="langSwitcher" onchange="changeLanguage(this.value)" class="bg-slate-100 dark:bg-slate-800 border-none text-slate-600 dark:text-slate-300 text-xs font-bold rounded-lg py-1.5 pl-2 pr-6 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition outline-none appearance-none">
-                <option value="th">🇹🇭 TH</option>
-                <option value="en">🇬🇧 EN</option>
-                <option value="jp">🇯🇵 JP</option>
-                <option value="cn">🇨🇳 CN</option>
-                <option value="kr">🇰🇷 KR</option>
-                <option value="es">🇪🇸 ES</option>
-                <option value="fr">🇫🇷 FR</option>
-                <option value="de">🇩🇪 DE </option>
-                <option value="it">🇮🇹 IT</option>
-                <option value="ru">🇷🇺 RU</option>
-                <option value="vn">🇻🇳 VN</option>
-                <option value="id">🇮🇩 ID</option>
-                <option value="hi">🇮🇳 HI</option>
-                <option value="pl">🇵🇱 PL</option>
-                <option value="pt">🇵🇹 PT </option>
-            </select>
-            <button onclick="openPlayModal()" class="hidden md:flex bg-indigo-600 text-white px-5 py-2 rounded-full font-bold text-sm shadow-xl shadow-indigo-500/20 hover:bg-indigo-700 hover:-translate-y-0.5 transition items-center">
-                <i class="fas fa-play mr-2 text-xs"></i> <span data-i18n="btn_play">เริ่มเล่น</span>
+
+        <div class="flex items-center space-x-1.5 sm:space-x-2 md:space-x-3">
+            <!-- Play Button (Always Visible, But Text Hidden on Very Small Screens) -->
+            <button onclick="openPlayModal()" class="hidden sm:flex bg-indigo-600 text-white px-3 sm:px-4 md:px-5 py-2 rounded-full font-bold text-xs sm:text-sm shadow-xl shadow-indigo-500/20 hover:bg-indigo-700 hover:-translate-y-0.5 transition items-center">
+                <i class="fas fa-play mr-1 sm:mr-2 text-[10px] sm:text-xs"></i> <span data-i18n="btn_play" class="hidden sm:inline">เริ่มเล่น</span>
             </button>
-            <button onclick="toggleDarkMode()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-yellow-400 flex items-center justify-center transition hover:bg-slate-200 dark:hover:bg-slate-700">
-                <i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:block"></i>
+
+            <!-- Play Button Icon (Mobile Only) -->
+            <button onclick="openPlayModal()" class="sm:hidden w-9 h-9 bg-indigo-600 text-white rounded-lg flex items-center justify-center hover:bg-indigo-700 transition shadow-lg shadow-indigo-500/20">
+                <i class="fas fa-play text-xs"></i>
             </button>
-            <div id="currentUserDisplay" class="flex items-center space-x-3 bg-slate-100 dark:bg-slate-800 pl-1 pr-4 py-1 rounded-full border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-500 transition group" onclick="showUserSelection()">
-                <div id="navUserAvatar" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-600 overflow-hidden bg-cover bg-center border border-slate-300 dark:border-slate-500 group-hover:scale-105 transition">
-                    <i class="fas fa-user text-slate-400 w-full h-full flex items-center justify-center"></i>
+
+            <!-- Dark Mode Toggle -->
+            <button onclick="toggleDarkMode()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-yellow-400 flex items-center justify-center transition hover:bg-slate-200 dark:hover:bg-slate-700">
+                <i class="fas fa-moon dark:hidden text-sm"></i><i class="fas fa-sun hidden dark:block text-sm"></i>
+            </button>
+
+            <!-- User Profile -->
+            <div id="currentUserDisplay" class="flex items-center space-x-1.5 sm:space-x-3 bg-slate-100 dark:bg-slate-800 pl-1 pr-2 sm:pr-4 py-1 rounded-full border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-500 transition group" onclick="showUserSelection()">
+                <div id="navUserAvatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-200 dark:bg-slate-600 overflow-hidden bg-cover bg-center border border-slate-300 dark:border-slate-500 group-hover:scale-105 transition flex-shrink-0">
+                    <i class="fas fa-user text-slate-400 w-full h-full flex items-center justify-center text-xs sm:text-sm"></i>
                 </div>
-                <span id="navUserName" class="text-sm font-bold truncate max-w-[80px] md:max-w-[120px]">User</span>
+                <span id="navUserName" class="text-xs sm:text-sm font-bold truncate max-w-[60px] sm:max-w-[80px] md:max-w-[120px] hidden sm:inline">User</span>
             </div>
         </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto p-4 md:p-8 mb-20">
+    <!-- Mobile Menu (Hidden by Default) -->
+    <div id="mobileMenu" class="hidden fixed top-14 left-0 right-0 bg-white dark:bg-slate-900 border-b dark:border-slate-800 z-40 md:hidden shadow-lg animate-slide-down">
+        <div class="p-3 space-y-2 max-h-[calc(100vh-60px)] overflow-y-auto">
+            <button onclick="toggleView('manage'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm flex items-center">
+                <i class="fas fa-layer-group mr-3 text-indigo-500"></i> <span data-i18n="nav_library">คลังศัพท์</span>
+            </button>
+            <button onclick="toggleView('categories'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm flex items-center">
+                <i class="fas fa-tags mr-3 text-purple-500"></i> <span data-i18n="nav_cats">หมวดหมู่</span>
+            </button>
+            <button onclick="toggleView('stats'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition font-bold text-sm flex items-center">
+                <i class="fas fa-chart-pie mr-3 text-emerald-500"></i> <span data-i18n="nav_stats">สถิติ</span>
+            </button>
+            <div class="h-px bg-slate-200 dark:bg-slate-800 my-2"></div>
+            <div class="px-4 py-3">
+                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2" data-i18n="nav_language">เปลี่ยนภาษา</label>
+                <select id="langSwitcher" onchange="changeLanguage(this.value)" class="w-full bg-slate-100 dark:bg-slate-800 border-none text-slate-600 dark:text-slate-300 text-xs font-bold rounded-lg py-2 px-3 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition outline-none">
+                    <option value="th">🇹🇭 ไทย (TH)</option>
+                    <option value="en">🇬🇧 English (EN)</option>
+                    <option value="jp">🇯🇵 日本語 (JP)</option>
+                    <option value="cn">🇨🇳 中文 (CN)</option>
+                    <option value="kr">🇰🇷 한국어 (KR)</option>
+                    <option value="es">🇪🇸 Español (ES)</option>
+                    <option value="fr">🇫🇷 Français (FR)</option>
+                    <option value="de">🇩🇪 Deutsch (DE)</option>
+                    <option value="it">🇮🇹 Italiano (IT)</option>
+                    <option value="ru">🇷🇺 Русский (RU)</option>
+                    <option value="vn">🇻🇳 Tiếng Việt (VN)</option>
+                    <option value="id">🇮🇩 Bahasa Indonesia (ID)</option>
+                    <option value="hi">🇮🇳 हिन्दी (HI)</option>
+                    <option value="pl">🇵🇱 Polski (PL)</option>
+                    <option value="pt">🇵🇹 Português (PT)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto p-3 sm:p-4 md:p-8 mb-20">
         
         <div id="view-user" class="view hidden text-center py-10 animate-slide-up">
              <div class="max-w-md mx-auto bg-white dark:bg-slate-900 p-8 md:p-10 rounded-[3rem] shadow-2xl border dark:border-slate-800 relative overflow-hidden">
@@ -150,59 +203,59 @@
                 </div>
             </div>
         </div>
-<div id="view-play" class="view hidden text-center py-6 md:py-12 space-y-8 md:space-y-12 animate-slide-up">
-            <div class="space-y-4">
-                <h2 class="text-3xl md:text-5xl font-black"><span data-i18n="dash_hello">สวัสดี</span>, <span class="text-indigo-600 dark:text-indigo-400 bg-clip-text" id="welcomeName"></span>! 👋</h2>
-                <p class="text-slate-500 dark:text-slate-400 font-medium" data-i18n="dash_subtitle">วันนี้เราจะอัปเลเวลสมองกันหน่อยไหม?</p>
+<div id="view-play" class="view hidden text-center py-4 sm:py-6 md:py-12 space-y-6 sm:space-y-8 md:space-y-12 animate-slide-up">
+            <div class="space-y-3 sm:space-y-4">
+                <h2 class="text-2xl sm:text-3xl md:text-5xl font-black"><span data-i18n="dash_hello">สวัสดี</span>, <span class="text-indigo-600 dark:text-indigo-400 bg-clip-text" id="welcomeName"></span>! 👋</h2>
+                <p class="text-xs sm:text-sm md:text-base text-slate-500 dark:text-slate-400 font-medium" data-i18n="dash_subtitle">วันนี้เราจะอัปเลเวลสมองกันหน่อยไหม?</p>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto px-4">
-                <div class="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all cursor-pointer group shadow-sm hover:shadow-xl hover:-translate-y-1" onclick="openPlayModal()">
-                    <div class="w-16 h-16 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-play"></i></div>
-                    <h4 class="font-bold text-xl mb-2" data-i18n="menu_train">เริ่มฝึกฝน</h4>
-                    <p class="text-sm text-slate-400" data-i18n="menu_train_desc">เข้าสู่โหมดทายคำ เก็บ XP และวัดระดับความจำ</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6 max-w-5xl mx-auto px-2 sm:px-4">
+                <div class="bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all cursor-pointer group shadow-sm hover:shadow-xl hover:-translate-y-1" onclick="openPlayModal()">
+                    <div class="w-12 sm:w-16 h-12 sm:h-16 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg sm:rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 text-lg sm:text-2xl mb-4 sm:mb-6 group-hover:scale-110 transition-transform mx-auto"><i class="fas fa-play"></i></div>
+                    <h4 class="font-bold text-sm sm:text-xl mb-2" data-i18n="menu_train">เริ่มฝึกฝน</h4>
+                    <p class="text-xs sm:text-sm text-slate-400" data-i18n="menu_train_desc">เข้าสู่โหมดทายคำ เก็บ XP และวัดระดับความจำ</p>
                 </div>
-                <div onclick="toggleView('manage')" class="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-800 hover:border-purple-500 dark:hover:border-purple-500 transition-all cursor-pointer group shadow-sm hover:shadow-xl hover:-translate-y-1">
-                    <div class="w-16 h-16 bg-purple-50 dark:bg-purple-900/30 rounded-2xl flex items-center justify-center text-purple-600 dark:text-purple-400 text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-plus"></i></div>
-                    <h4 class="font-bold text-xl mb-2" data-i18n="menu_add">เพิ่มคำศัพท์</h4>
-                    <p class="text-sm text-slate-400" data-i18n="menu_add_desc">สร้างการ์ดใหม่ ใส่รูปภาพ และจัดหมวดหมู่</p>
+                <div onclick="toggleView('manage')" class="bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-800 hover:border-purple-500 dark:hover:border-purple-500 transition-all cursor-pointer group shadow-sm hover:shadow-xl hover:-translate-y-1">
+                    <div class="w-12 sm:w-16 h-12 sm:h-16 bg-purple-50 dark:bg-purple-900/30 rounded-lg sm:rounded-2xl flex items-center justify-center text-purple-600 dark:text-purple-400 text-lg sm:text-2xl mb-4 sm:mb-6 group-hover:scale-110 transition-transform mx-auto"><i class="fas fa-plus"></i></div>
+                    <h4 class="font-bold text-sm sm:text-xl mb-2" data-i18n="menu_add">เพิ่มคำศัพท์</h4>
+                    <p class="text-xs sm:text-sm text-slate-400" data-i18n="menu_add_desc">สร้างการ์ดใหม่ ใส่รูปภาพ และจัดหมวดหมู่</p>
                 </div>
-                <div onclick="toggleView('stats')" class="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all cursor-pointer group shadow-sm hover:shadow-xl hover:-translate-y-1">
-                    <div class="w-16 h-16 bg-emerald-50 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-2xl mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-chart-pie"></i></div>
-                    <h4 class="font-bold text-xl mb-2" data-i18n="menu_stats">สถิติผลงาน</h4>
-                    <p class="text-sm text-slate-400" data-i18n="menu_stats_desc">ดูพัฒนาการ คำที่แม่น และคำที่ต้องซ่อม</p>
+                <div onclick="toggleView('stats')" class="bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-2xl sm:rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all cursor-pointer group shadow-sm hover:shadow-xl hover:-translate-y-1">
+                    <div class="w-12 sm:w-16 h-12 sm:h-16 bg-emerald-50 dark:bg-emerald-900/30 rounded-lg sm:rounded-2xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 text-lg sm:text-2xl mb-4 sm:mb-6 group-hover:scale-110 transition-transform mx-auto"><i class="fas fa-chart-pie"></i></div>
+                    <h4 class="font-bold text-sm sm:text-xl mb-2" data-i18n="menu_stats">สถิติผลงาน</h4>
+                    <p class="text-xs sm:text-sm text-slate-400" data-i18n="menu_stats_desc">ดูพัฒนาการ คำที่แม่น และคำที่ต้องซ่อม</p>
                 </div>
             </div>
         </div>
 
-        <div id="view-manage" class="view hidden space-y-6 animate-slide-up">
-            <div class="flex flex-col xl:flex-row justify-between xl:items-end gap-4">
+        <div id="view-manage" class="view hidden space-y-4 sm:space-y-6 animate-slide-up">
+            <div class="flex flex-col xl:flex-row justify-between xl:items-end gap-2 sm:gap-4">
                 <div>
-                    <h2 class="text-3xl font-black"><span data-i18n="manage_title">คลังคำศัพท์</span> (<span id="totalWordCount" class="text-indigo-600 dark:text-indigo-400">0</span>)</h2>
-                    <p class="text-slate-400 text-sm mt-1" data-i18n="manage_subtitle">จัดการข้อมูล รูปภาพ และเนื้อหาทั้งหมดของคุณ</p>
+                    <h2 class="text-2xl sm:text-3xl font-black"><span data-i18n="manage_title">คลังคำศัพท์</span> (<span id="totalWordCount" class="text-indigo-600 dark:text-indigo-400">0</span>)</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1" data-i18n="manage_subtitle">จัดการข้อมูล รูปภาพ และเนื้อหาทั้งหมดของคุณ</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="openEditModal()" class="bg-indigo-600 text-white px-5 py-3 rounded-2xl font-bold shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 hover:-translate-y-0.5 transition flex items-center"><i class="fas fa-plus mr-2"></i> <span data-i18n="btn_new_card">เพิ่มคำใหม่</span></button>
-                    <button onclick="openBulkModal()" class="bg-purple-600 text-white px-5 py-3 rounded-2xl font-bold shadow-lg shadow-purple-500/30 hover:bg-purple-700 hover:-translate-y-0.5 transition flex items-center"><i class="fas fa-layer-group mr-2"></i> <span data-i18n="btn_bulk_add">เพิ่มหลายคำ</span></button>
+                <div class="flex flex-wrap items-center gap-1 sm:gap-2">
+                    <button onclick="openEditModal()" class="bg-indigo-600 text-white px-3 sm:px-5 py-2 sm:py-3 rounded-lg sm:rounded-2xl font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/30 hover:bg-indigo-700 hover:-translate-y-0.5 transition flex items-center"><i class="fas fa-plus mr-1 sm:mr-2"></i> <span data-i18n="btn_new_card" class="hidden sm:inline">เพิ่มคำใหม่</span><span class="sm:hidden">เพิ่ม</span></button>
+                    <button onclick="openBulkModal()" class="bg-purple-600 text-white px-3 sm:px-5 py-2 sm:py-3 rounded-lg sm:rounded-2xl font-bold text-xs sm:text-sm shadow-lg shadow-purple-500/30 hover:bg-purple-700 hover:-translate-y-0.5 transition flex items-center"><i class="fas fa-layer-group mr-1 sm:mr-2"></i> <span data-i18n="btn_bulk_add" class="hidden sm:inline">เพิ่มหลายคำ</span><span class="sm:hidden">หลาย</span></button>
                     
-                    <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border dark:border-slate-700">
-                        <button id="viewToggleTable" onclick="toggleManageViewMode('table')" class="p-3 rounded-xl text-slate-500 transition hover:bg-white dark:hover:bg-slate-700 shadow-sm" title="Table View"><i class="fas fa-list"></i></button>
-                        <button id="viewToggleGrid" onclick="toggleManageViewMode('grid')" class="p-3 rounded-xl text-slate-500 transition hover:bg-white dark:hover:bg-slate-700 shadow-sm" title="Grid View"><i class="fas fa-th-large"></i></button>
+                    <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-lg sm:rounded-2xl border dark:border-slate-700">
+                        <button id="viewToggleTable" onclick="toggleManageViewMode('table')" class="p-2 sm:p-3 rounded-lg text-slate-500 transition hover:bg-white dark:hover:bg-slate-700 shadow-sm text-xs sm:text-sm" title="Table View"><i class="fas fa-list"></i></button>
+                        <button id="viewToggleGrid" onclick="toggleManageViewMode('grid')" class="p-2 sm:p-3 rounded-lg text-slate-500 transition hover:bg-white dark:hover:bg-slate-700 shadow-sm text-xs sm:text-sm" title="Grid View"><i class="fas fa-th-large"></i></button>
                     </div>
-                    <button onclick="exportSelected()" class="bg-white dark:bg-slate-800 border dark:border-slate-700 px-4 py-3 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition hover:text-indigo-500" title="Export Selected"><i class="fas fa-file-export"></i></button>
-                    <button onclick="document.getElementById('importFile').click()" class="bg-white dark:bg-slate-800 border dark:border-slate-700 px-4 py-3 rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition hover:text-indigo-500" title="Import"><i class="fas fa-file-import"></i></button>
+                    <button onclick="exportSelected()" class="bg-white dark:bg-slate-800 border dark:border-slate-700 px-2 sm:px-4 py-2 sm:py-3 rounded-lg sm:rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition hover:text-indigo-500 text-xs sm:text-sm" title="Export Selected"><i class="fas fa-file-export"></i></button>
+                    <button onclick="document.getElementById('importFile').click()" class="bg-white dark:bg-slate-800 border dark:border-slate-700 px-2 sm:px-4 py-2 sm:py-3 rounded-lg sm:rounded-2xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition hover:text-indigo-500 text-xs sm:text-sm" title="Import"><i class="fas fa-file-import"></i></button>
                     <input type="file" id="importFile" class="hidden" onchange="importData(event)">
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-900 p-4 rounded-[2rem] border dark:border-slate-800 flex flex-wrap gap-3 shadow-sm items-center">
-                <div class="flex-1 relative min-w-[200px]">
-                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i>
-                    <input type="text" id="searchManage" oninput="renderCardLibrary()" placeholder="Search..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-2 focus:ring-indigo-500 transition">
+            <div class="bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-xl sm:rounded-[2rem] border dark:border-slate-800 flex flex-wrap gap-2 sm:gap-3 shadow-sm items-center">
+                <div class="flex-1 relative min-w-[180px] sm:min-w-[200px]">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-xs sm:text-sm"></i>
+                    <input type="text" id="searchManage" oninput="renderCardLibrary()" placeholder="Search..." class="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-2 focus:ring-indigo-500 transition text-xs sm:text-sm">
                 </div>
                 
                 <div class="relative">
-                    <button id="btnSort" onclick="toggleDropdown('sortDropdown', event)" class="dropdown-btn flex items-center justify-between space-x-2 bg-slate-50 dark:bg-slate-800 rounded-xl px-5 py-3 font-bold text-sm min-w-[150px] border border-transparent focus:border-indigo-500 transition text-slate-600 dark:text-slate-300">
-                        <span><i class="fas fa-sort mr-2 text-slate-400"></i> <span data-i18n="current_sort" id="currentSortLabel"></span></span> <i class="fas fa-chevron-down text-xs opacity-50"></i>
+                    <button id="btnSort" onclick="toggleDropdown('sortDropdown', event)" class="dropdown-btn flex items-center justify-between space-x-1 sm:space-x-2 bg-slate-50 dark:bg-slate-800 rounded-lg sm:rounded-xl px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm min-w-[100px] sm:min-w-[150px] border border-transparent focus:border-indigo-500 transition text-slate-600 dark:text-slate-300">
+                        <span><i class="fas fa-sort mr-1 sm:mr-2 text-slate-400 text-xs sm:text-sm"></i> <span data-i18n="current_sort" id="currentSortLabel" class="text-xs sm:text-sm"></span></span> <i class="fas fa-chevron-down text-xs opacity-50"></i>
                     </button>
                     <div id="sortDropdown" onclick="event.stopPropagation()" class="dropdown-content absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border dark:border-slate-800 p-2 hidden z-20">
                          <button onclick="toggleSort('newest')" class="w-full text-left px-4 py-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl flex justify-between items-center"><span data-i18n="sort_newest">ล่าสุด</span> <i class="fas fa-check text-indigo-500 hidden" id="sortCheck_newest"></i></button>
@@ -214,28 +267,28 @@
                 </div>
 
                 <div class="relative">
-                    <button id="btnFilterCat" onclick="toggleDropdown('filterCatDropdown', event)" class="dropdown-btn flex items-center justify-between space-x-2 bg-slate-50 dark:bg-slate-800 rounded-xl px-5 py-3 font-bold text-sm min-w-[150px] border border-transparent focus:border-indigo-500 transition text-slate-600 dark:text-slate-300">
-                        <span data-i18n="filter_cat">หมวดหมู่</span> <i class="fas fa-chevron-down text-xs opacity-50"></i>
+                    <button id="btnFilterCat" onclick="toggleDropdown('filterCatDropdown', event)" class="dropdown-btn flex items-center justify-between space-x-1 sm:space-x-2 bg-slate-50 dark:bg-slate-800 rounded-lg sm:rounded-xl px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm min-w-[100px] sm:min-w-[150px] border border-transparent focus:border-indigo-500 transition text-slate-600 dark:text-slate-300">
+                        <span data-i18n="filter_cat" class="text-xs sm:text-sm">หมวดหมู่</span> <i class="fas fa-chevron-down text-xs opacity-50"></i>
                     </button>
-                    <div id="filterCatDropdown" onclick="event.stopPropagation()" class="dropdown-content absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border dark:border-slate-800 p-3 hidden z-20">
+                    <div id="filterCatDropdown" onclick="event.stopPropagation()" class="dropdown-content absolute right-0 top-full mt-2 w-56 sm:w-64 bg-white dark:bg-slate-900 rounded-lg sm:rounded-2xl shadow-xl border dark:border-slate-800 p-2 sm:p-3 hidden z-20">
                          <div class="flex justify-between items-center mb-2 px-1">
                             <span class="text-[10px] font-black text-slate-400 uppercase" data-i18n="label_options">ตัวเลือก</span>
                             <button onclick="clearFilter('cat')" class="text-[10px] text-rose-500 hover:underline" data-i18n="btn_clear">ล้าง</button>
                          </div>
-                         <div id="filterCatList" class="max-h-48 overflow-y-auto custom-scrollbar space-y-1"></div>
+                         <div id="filterCatList" class="max-h-40 sm:max-h-48 overflow-y-auto custom-scrollbar space-y-1"></div>
                     </div>
                 </div>
 
                  <div class="relative">
-                    <button id="btnFilterTag" onclick="toggleDropdown('filterTagDropdown', event)" class="dropdown-btn flex items-center justify-between space-x-2 bg-slate-50 dark:bg-slate-800 rounded-xl px-5 py-3 font-bold text-sm min-w-[150px] border border-transparent focus:border-indigo-500 transition text-slate-600 dark:text-slate-300">
-                        <span data-i18n="filter_tag">แท็ก</span> <i class="fas fa-chevron-down text-xs opacity-50"></i>
+                    <button id="btnFilterTag" onclick="toggleDropdown('filterTagDropdown', event)" class="dropdown-btn flex items-center justify-between space-x-1 sm:space-x-2 bg-slate-50 dark:bg-slate-800 rounded-lg sm:rounded-xl px-3 sm:px-5 py-2 sm:py-3 font-bold text-xs sm:text-sm min-w-[100px] sm:min-w-[150px] border border-transparent focus:border-indigo-500 transition text-slate-600 dark:text-slate-300">
+                        <span data-i18n="filter_tag" class="text-xs sm:text-sm">แท็ก</span> <i class="fas fa-chevron-down text-xs opacity-50"></i>
                     </button>
-                    <div id="filterTagDropdown" onclick="event.stopPropagation()" class="dropdown-content absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border dark:border-slate-800 p-3 hidden z-20">
+                    <div id="filterTagDropdown" onclick="event.stopPropagation()" class="dropdown-content absolute right-0 top-full mt-2 w-56 sm:w-64 bg-white dark:bg-slate-900 rounded-lg sm:rounded-2xl shadow-xl border dark:border-slate-800 p-2 sm:p-3 hidden z-20">
                         <div class="flex justify-between items-center mb-2 px-1">
                             <span class="text-[10px] font-black text-slate-400 uppercase" data-i18n="label_options">ตัวเลือก</span>
                             <button onclick="clearFilter('tag')" class="text-[10px] text-rose-500 hover:underline" data-i18n="btn_clear">ล้าง</button>
                          </div>
-                         <div id="filterTagList" class="max-h-48 overflow-y-auto custom-scrollbar space-y-1"></div>
+                         <div id="filterTagList" class="max-h-40 sm:max-h-48 overflow-y-auto custom-scrollbar space-y-1"></div>
                     </div>
                 </div>
             </div>
@@ -348,37 +401,37 @@
             <button onclick="toggleView('play')" class="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-5 rounded-[1.5rem] font-black uppercase tracking-widest hover:scale-[1.02] transition" data-i18n="btn_home">กลับหน้าหลัก</button>
         </div>
         
-        <div id="view-categories" class="view hidden space-y-12 pb-20 animate-slide-up">
-             <div class="flex justify-between items-end mb-6">
+        <div id="view-categories" class="view hidden space-y-8 sm:space-y-12 pb-20 animate-slide-up">
+             <div class="flex justify-between items-end mb-4 sm:mb-6">
                 <div>
-                    <h3 class="text-2xl font-black" data-i18n="cat_title">หมวดหมู่ทั้งหมด</h3>
-                    <p class="text-slate-400 text-sm" data-i18n="cat_subtitle">จัดการกลุ่มคำศัพท์ของคุณ</p>
+                    <h3 class="text-xl sm:text-2xl font-black" data-i18n="cat_title">หมวดหมู่ทั้งหมด</h3>
+                    <p class="text-slate-400 text-xs sm:text-sm" data-i18n="cat_subtitle">จัดการกลุ่มคำศัพท์ของคุณ</p>
                 </div>
             </div>
-            <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
-            <div class="mt-10">
-                 <h3 class="text-xl font-black mb-4" data-i18n="tag_title">แท็ก</h3>
-                 <div id="tagGrid" class="flex flex-wrap gap-3"></div>
+            <div id="categoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"></div>
+            <div class="mt-6 sm:mt-10">
+                 <h3 class="text-lg sm:text-xl font-black mb-3 sm:mb-4" data-i18n="tag_title">แท็ก</h3>
+                 <div id="tagGrid" class="flex flex-wrap gap-2 sm:gap-3"></div>
             </div>
         </div>
         
-        <div id="view-stats" class="view hidden space-y-10 animate-slide-up">
-             <div class="flex flex-col md:flex-row justify-between md:items-end gap-4">
+        <div id="view-stats" class="view hidden space-y-6 sm:space-y-10 animate-slide-up">
+             <div class="flex flex-col md:flex-row justify-between md:items-end gap-2 sm:gap-4">
                 <div>
-                    <h2 class="text-3xl font-black text-slate-800 dark:text-white" data-i18n="stat_title">การวิเคราะห์การเรียนรู้</h2>
-                    <p class="text-slate-400" data-i18n="stat_subtitle">ภาพรวมความก้าวหน้าและการจดจำ</p>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white" data-i18n="stat_title">การวิเคราะห์การเรียนรู้</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm" data-i18n="stat_subtitle">ภาพรวมความก้าวหน้าและการจดจำ</p>
                 </div>
-                <div class="flex gap-2">
+                <div class="flex gap-1 sm:gap-2">
                     <div class="relative">
-                        <button onclick="toggleDropdown('statsMenu', event)" title="delete statistics" class="dropdown-btn bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500 p-3 rounded-2xl transition shadow-sm"><i class="fas fa-trash-alt"></i></button>
-                        <div id="statsMenu" onclick="event.stopPropagation()" class="dropdown-content absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border dark:border-slate-800 p-2 hidden z-20">
-                            <button onclick="clearStats('today')" class="w-full text-left px-4 py-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl" data-i18n="stat_clear_today">ล้างข้อมูลวันนี้</button>
-                            <button onclick="clearStats('week')" class="w-full text-left px-4 py-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl" data-i18n="stat_clear_week">ล้างสัปดาห์นี้</button>
+                        <button onclick="toggleDropdown('statsMenu', event)" title="delete statistics" class="dropdown-btn bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500 p-2 sm:p-3 rounded-lg sm:rounded-2xl transition shadow-sm text-sm sm:text-base"><i class="fas fa-trash-alt"></i></button>
+                        <div id="statsMenu" onclick="event.stopPropagation()" class="dropdown-content absolute right-0 top-full mt-2 w-44 sm:w-48 bg-white dark:bg-slate-900 rounded-lg sm:rounded-2xl shadow-xl border dark:border-slate-800 p-2 hidden z-20">
+                            <button onclick="clearStats('today')" class="w-full text-left px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg" data-i18n="stat_clear_today">ล้างข้อมูลวันนี้</button>
+                            <button onclick="clearStats('week')" class="w-full text-left px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg" data-i18n="stat_clear_week">ล้างสัปดาห์นี้</button>
                             <div class="h-px bg-slate-100 dark:bg-slate-800 my-1"></div>
-                            <button onclick="clearStats('all')" class="w-full text-left px-4 py-2 text-sm font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-xl" data-i18n="stat_clear_all">ล้างทั้งหมด</button>
+                            <button onclick="clearStats('all')" class="w-full text-left px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-lg" data-i18n="stat_clear_all">ล้างทั้งหมด</button>
                         </div>
                     </div>
-                    <select id="statPeriodFilter" onchange="renderStats()" title="filter statistics" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-2xl px-6 py-3 font-bold text-sm outline-none shadow-sm cursor-pointer">
+                    <select id="statPeriodFilter" onchange="renderStats()" title="filter statistics" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white rounded-lg sm:rounded-2xl px-3 sm:px-6 py-2 sm:py-3 font-bold text-xs sm:text-sm outline-none shadow-sm cursor-pointer">
                         <option value="all" data-i18n="stat_opt_all">ตลอดทุกช่วงเวลา</option>
                         <option value="today" data-i18n="stat_opt_today">วันนี้</option>
                         <option value="week" data-i18n="stat_opt_week">7 วันที่ผ่านมา</option>
@@ -660,7 +713,7 @@
         };
 
         const db = new Dexie('FlashcardProDB');
-        db.version(1).stores({
+        db.version(81).stores({
             users: '&name', 
             cards: 'id, user, category, *tags',
             history: '++id, user, date' 
@@ -2536,6 +2589,12 @@
             document.querySelectorAll('.dropdown-content').forEach(el => el.classList.add('hidden'));
             if(isHidden) dropdown.classList.remove('hidden');
         }
+        
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
         function closeAllDropdowns(e) {
             if(e.target.closest('.dropdown-content') || e.target.closest('.dropdown-btn')) return;
             document.querySelectorAll('.dropdown-content').forEach(el => el.classList.add('hidden'));
