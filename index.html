@@ -110,6 +110,25 @@
         </div>
 
         <div class="flex items-center space-x-1.5 sm:space-x-2 md:space-x-3">
+            <!-- Language Switcher (Desktop/Tablet View) -->
+            <select onchange="changeLanguage(this.value)" class="hidden md:block bg-slate-100 dark:bg-slate-800 border-none text-slate-600 dark:text-slate-300 text-xs font-bold rounded-lg py-2 pl-2 pr-8 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition outline-none">
+                <option value="th">🇹🇭 TH</option>
+                <option value="en">🇬🇧 EN</option>
+                <option value="jp">🇯🇵 JP</option>
+                <option value="cn">🇨🇳 CN</option>
+                <option value="kr">🇰🇷 KR</option>
+                <option value="es">🇪🇸 ES</option>
+                <option value="fr">🇫🇷 FR</option>
+                <option value="de">🇩🇪 DE</option>
+                <option value="it">🇮🇹 IT</option>
+                <option value="ru">🇷🇺 RU</option>
+                <option value="vn">🇻🇳 VN</option>
+                <option value="id">🇮🇩 ID</option>
+                <option value="hi">🇮🇳 HI</option>
+                <option value="pl">🇵🇱 PL</option>
+                <option value="pt">🇵🇹 PT</option>
+            </select>
+
             <!-- Play Button (Always Visible, But Text Hidden on Very Small Screens) -->
             <button onclick="openPlayModal()" class="hidden sm:flex bg-indigo-600 text-white px-3 sm:px-4 md:px-5 py-2 rounded-full font-bold text-xs sm:text-sm shadow-xl shadow-indigo-500/20 hover:bg-indigo-700 hover:-translate-y-0.5 transition items-center">
                 <i class="fas fa-play mr-1 sm:mr-2 text-[10px] sm:text-xs"></i> <span data-i18n="btn_play" class="hidden sm:inline">เริ่มเล่น</span>
