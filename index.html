@@ -30,6 +30,12 @@
         @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .animate-slide-up { animation: slideUp 0.4s ease-out forwards; }
         #loadingOverlay { transition: opacity 0.3s, visibility 0.3s; }
+        /* Dropdown positioning fix for modals */
+        #catDropdown.show-dropdown, #tagSuggestions.show-dropdown, .bulk-tag-suggestions.show-dropdown, [id^="bulkCatDropdown"].show-dropdown {
+            position: fixed !important;
+            top: auto !important;
+            left: auto !important;
+        }
         /* Bulk Grid Style - Dynamic Columns */
         .bulk-grid-row { display: grid; gap: 0.5rem; margin-bottom: 0.5rem; align-items: start; animation: slideUp 0.3s ease-out; }
         .btn-disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; filter: grayscale(100%); }
@@ -78,7 +84,7 @@
     <div id="loadingOverlay" class="fixed inset-0 z-[100] bg-slate-900 flex flex-col items-center justify-center text-white">
         <div class="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
         <h2 class="text-xl font-bold animate-pulse">กำลังโหลดข้อมูล...</h2>
-        <p class="text-sm text-slate-400 mt-2">Flashcard Pro 1.5.6</p>
+        <p class="text-sm text-slate-400 mt-2">Flashcard Pro 1.5.6.1</p>
     </div>
 
     <nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b dark:border-slate-800 px-3 sm:px-4 md:px-6 py-2 sm:py-3 flex justify-between items-center sticky top-0 z-50 transition-colors">
@@ -87,7 +93,7 @@
             <div class="flex items-center space-x-2 cursor-pointer group" onclick="toggleView('play')">
                 <div class="bg-indigo-600 p-2 sm:p-2.5 rounded-lg sm:rounded-xl text-white shadow-lg shadow-indigo-500/30 group-hover:scale-110 transition-transform"><i class="fas fa-brain text-base sm:text-lg"></i></div>
                 <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-tight hidden sm:block">Flashcard <span class="text-indigo-600 dark:text-indigo-400">Pro</span>
-                <span class="text-[10px] sm:text-xs bg-emerald-500 text-white px-1 sm:px-1.5 py-0.5 rounded ml-1">v1.5.6</span></h1>
+                <span class="text-[10px] sm:text-xs bg-emerald-500 text-white px-1 sm:px-1.5 py-0.5 rounded ml-1">v1.5.6.1</span></h1>
             </div>
 
             <!-- Hamburger Menu Button (Mobile Only) - Placed Right After Logo -->
@@ -490,12 +496,13 @@
     </main>
 
     <div id="editModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 modal-backdrop">
-        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] w-full max-w-5xl custom-scrollbar p-6 md:p-8 shadow-2xl animate-slide-up max-h-[95vh] overflow-y-auto border dark:border-slate-800">
-            <div class="flex justify-between items-center mb-6">
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] w-full max-w-5xl p-6 md:p-8 shadow-2xl animate-slide-up max-h-[95vh] border dark:border-slate-800 flex flex-col">
+            <div class="flex justify-between items-center mb-6 flex-shrink-0">
                 <h3 id="editTitle" class="text-2xl font-black">คำศัพท์ใหม่</h3>
                 <button onclick="closeEditModal()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-500 transition flex items-center justify-center"><i class="fas fa-times"></i></button>
             </div>
             
+            <div class="overflow-y-auto custom-scrollbar flex-1">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-7 space-y-5">
                     <input type="hidden" id="editId">
@@ -511,7 +518,7 @@
                     </div>
                     <div class="space-y-2">
                         <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1" data-i18n="form_desc">ความหมาย / รายละเอียด</label>
-                        <textarea id="eDesc" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none h-24 resize-none"></textarea>
+                        <textarea id="eDesc" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none h-24 resize-none custom-scrollbar"></textarea>
                     </div>
                     <div class="space-y-2">
                         <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1" data-i18n="form_hint">คำใบ้ (Hint)</label>
@@ -521,15 +528,20 @@
                         <div class="space-y-2">
                             <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1" data-i18n="form_cat">หมวดหมู่</label>
                             <div class="relative">
-                                <input type="text" id="eCat" onfocus="openCatDropdown()" onblur="closeCatDropdown()" oninput="filterCatDropdown()" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none font-bold" autocomplete="off" placeholder="ทั่วไป">
-                                <div id="catDropdown" class="hidden absolute top-full mt-2 w-full max-h-60 overflow-y-auto custom-scrollbar bg-white dark:bg-slate-900 rounded-2xl shadow-xl border dark:border-slate-800 p-2 z-20">
+                                <input type="text" id="eCat" onfocus="openCatDropdown()" onblur="closeCatDropdown()" oninput="filterCatDropdown()" onkeydown="handleCatKeydown(event)" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none font-bold" autocomplete="off" placeholder="ทั่วไป">
+                                <div id="catDropdown" class="hidden absolute top-full mt-2 w-full max-h-60 overflow-y-auto custom-scrollbar bg-white dark:bg-slate-900 rounded-2xl shadow-xl border dark:border-slate-800 p-2 z-[999]">
                                     <!-- Categories go here -->
                                 </div>
                             </div>
                         </div>
                         <div class="space-y-2">
                             <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1" data-i18n="form_tag">แท็ก (คั่นด้วย ,)</label>
-                            <input type="text" id="eTags" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none">
+                            <div class="relative">
+                                <input type="text" id="eTags" oninput="showTagSuggestions()" onkeydown="handleTagKeydown(event)" class="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-transparent focus:border-indigo-500 outline-none" placeholder="พิมพ์แท็ก...">
+                                <div id="tagSuggestions" class="hidden absolute top-full left-0 right-0 mt-2 max-h-60 overflow-y-auto custom-scrollbar bg-white dark:bg-slate-900 rounded-2xl shadow-xl border dark:border-slate-800 p-2 z-[999]">
+                                    <!-- Tag suggestions go here -->
+                                </div>
+                            </div>
                             <div id="suggestedTags" class="flex flex-wrap max-h-72 overflow-y-auto custom-scrollbar gap-1 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 hidden"></div>
                         </div>
                     </div>
@@ -556,9 +568,11 @@
                     </div>
                 </div>
             </div>
-            <div class="flex gap-4 mt-8">
+            <div class="flex gap-4 mt-8 flex-shrink-0">
                  <button onclick="saveCard(true)" class="flex-1 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-slate-700 py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-indigo-50 dark:hover:bg-slate-700 transition" data-i18n="btn_save_next">บันทึกและทำต่อ</button>
                  <button onclick="saveCard(false)" class="flex-[2] bg-indigo-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-indigo-500/30 hover:bg-indigo-700 hover:scale-[1.01] transition" data-i18n="btn_save">บันทึกข้อมูล</button>
+            </div>
+            </div>
             </div>
         </div>
     </div>
@@ -1350,6 +1364,8 @@
         let selectedManageTags = new Set();
         let currentSortMode = 'newest';
         let currentBulkTagIndex = -1; // ตัวแปรสำหรับจำตำแหน่งการเลือก Tag ในโหมดเพิ่มหลายคำ
+        let currentCatIndex = -1; // ตัวแปรสำหรับจำตำแหน่งการเลือก Category
+        let currentTagIndex = -1; // ตัวแปรสำหรับจำตำแหน่งการเลือก Tag suggestion
 
         window.onload = async () => {
             try {
@@ -1670,11 +1686,32 @@
         }
 
         function openCatDropdown() {
-            document.getElementById('catDropdown').classList.remove('hidden');
+            const dropdown = document.getElementById('catDropdown');
+            const input = document.getElementById('eCat');
+            dropdown.classList.remove('hidden');
+            dropdown.classList.add('show-dropdown');
+            
+            // ปรับตำแหน่ง dropdown ให้ไม่ติดขอบ
+            setTimeout(() => {
+                const rect = input.getBoundingClientRect();
+                dropdown.style.position = 'fixed';
+                dropdown.style.top = (rect.bottom + 8) + 'px';
+                dropdown.style.left = rect.left + 'px';
+                dropdown.style.width = rect.width + 'px';
+            }, 0);
+            
             filterCatDropdown(); // Show all/filtered
         }
         function closeCatDropdown() {
-            setTimeout(() => document.getElementById('catDropdown').classList.add('hidden'), 200); // Delay to allow click
+            const dropdown = document.getElementById('catDropdown');
+            setTimeout(() => {
+                dropdown.classList.add('hidden');
+                dropdown.classList.remove('show-dropdown');
+                dropdown.style.position = '';
+                dropdown.style.top = '';
+                dropdown.style.left = '';
+                dropdown.style.width = '';
+            }, 200); // Delay to allow click
         }
         function filterCatDropdown() {
             const filter = document.getElementById('eCat').value.toLowerCase();
@@ -1696,7 +1733,188 @@
         function selectCat(catValue) {
             document.getElementById('eCat').value = catValue;
             document.getElementById('catDropdown').classList.add('hidden');
+            currentCatIndex = -1; // Reset index
         }
+
+        // ฟังก์ชั่นจัดการ keyboard navigation สำหรับ Category Dropdown
+        function handleCatKeydown(e) {
+            const dropdown = document.getElementById('catDropdown');
+            
+            // ถ้า dropdown ปิดอยู่ ไม่ต้องทำอะไร
+            if (dropdown.classList.contains('hidden')) return;
+            
+            const items = Array.from(dropdown.children).filter(item => item.style.display !== 'none');
+            if (items.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                currentCatIndex++;
+                if (currentCatIndex >= items.length) currentCatIndex = 0;
+                updateCatHighlight(items);
+            } 
+            else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                currentCatIndex--;
+                if (currentCatIndex < 0) currentCatIndex = items.length - 1;
+                updateCatHighlight(items);
+            } 
+            else if (e.key === 'Enter') {
+                if (currentCatIndex > -1 && items[currentCatIndex]) {
+                    e.preventDefault();
+                    items[currentCatIndex].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+                }
+            }
+            else if (e.key === 'Escape') {
+                closeCatDropdown();
+                currentCatIndex = -1;
+            }
+        }
+
+        // ฟังก์ชั่นเปลี่ยนสีไฮไลต์สำหรับ Category
+        function updateCatHighlight(items) {
+            items.forEach((item, idx) => {
+                if (idx === currentCatIndex) {
+                    item.classList.add('bg-indigo-500', 'text-white');
+                    item.classList.remove('text-slate-600', 'dark:text-slate-300');
+                } else {
+                    item.classList.remove('bg-indigo-500', 'text-white');
+                    item.classList.add('text-slate-600', 'dark:text-slate-300');
+                }
+                // Scroll into view
+                if (idx === currentCatIndex) {
+                    item.scrollIntoView({ block: 'nearest' });
+                }
+            });
+        }
+
+        // ฟังก์ชั่นแสดง Tag Suggestions
+        function showTagSuggestions() {
+            const input = document.getElementById('eTags');
+            const container = document.getElementById('tagSuggestions');
+            const fullVal = input.value;
+            const parts = fullVal.split(',');
+            const currentPart = parts[parts.length - 1].trim().toLowerCase();
+            
+            currentTagIndex = -1; // Reset
+
+            // ดึงแท็กทั้งหมดที่มีในระบบ
+            const allTags = [...new Set(flashcards.flatMap(c => c.tags || []))].sort();
+            
+            if (!currentPart) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            // หา tags ที่ match และยังไม่ได้เลือกไปแล้ว
+            const usedTags = parts.slice(0, -1).map(p => p.trim().toLowerCase());
+            const matches = allTags.filter(t => 
+                t.toLowerCase().includes(currentPart) && 
+                !usedTags.includes(t.toLowerCase())
+            );
+
+            if (matches.length > 0) {
+                container.innerHTML = matches.map(t => `
+                    <div class="tag-suggestion-item px-4 py-3 text-sm font-bold border-b dark:border-slate-700 last:border-0 transition-all cursor-pointer" data-tag="${t}">
+                        <span class="text-purple-500">#</span>${t}
+                    </div>
+                `).join('');
+                container.classList.remove('hidden');
+                container.classList.add('show-dropdown');
+                
+                // ปรับตำแหน่ง dropdown ให้ไม่ติดขอบ
+                setTimeout(() => {
+                    const rect = input.getBoundingClientRect();
+                    container.style.position = 'fixed';
+                    container.style.top = (rect.bottom + 8) + 'px';
+                    container.style.left = rect.left + 'px';
+                    container.style.width = rect.width + 'px';
+                }, 0);
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        // ฟังก์ชั่นจัดการ keyboard navigation สำหรับ Tag Suggestions
+        function handleTagKeydown(e) {
+            const container = document.getElementById('tagSuggestions');
+            
+            if (container.classList.contains('hidden')) return;
+            
+            const items = container.querySelectorAll('.tag-suggestion-item');
+            if (items.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                currentTagIndex++;
+                if (currentTagIndex >= items.length) currentTagIndex = 0;
+                updateTagHighlight(items);
+            } 
+            else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                currentTagIndex--;
+                if (currentTagIndex < 0) currentTagIndex = items.length - 1;
+                updateTagHighlight(items);
+            } 
+            else if (e.key === 'Enter') {
+                if (currentTagIndex > -1 && items[currentTagIndex]) {
+                    e.preventDefault();
+                    selectTagFromSuggestion(items[currentTagIndex]);
+                }
+            }
+            else if (e.key === 'Escape') {
+                container.classList.add('hidden');
+                currentTagIndex = -1;
+            }
+        }
+
+        // ฟังก์ชั่นเปลี่ยนสีไฮไลต์สำหรับ Tag Suggestions
+        function updateTagHighlight(items) {
+            items.forEach((item, idx) => {
+                if (idx === currentTagIndex) {
+                    item.classList.add('bg-indigo-500', 'text-white');
+                } else {
+                    item.classList.remove('bg-indigo-500', 'text-white');
+                }
+                if (idx === currentTagIndex) {
+                    item.scrollIntoView({ block: 'nearest' });
+                }
+            });
+        }
+
+        // ฟังก์ชั่นเลือก Tag จาก Suggestion
+        function selectTagFromSuggestion(item) {
+            const tag = item.dataset.tag;
+            const input = document.getElementById('eTags');
+            const fullVal = input.value;
+            const parts = fullVal.split(',');
+            const completedTags = parts.slice(0, -1).map(p => p.trim()).filter(p => p); // tags ที่เสร็จสิ้นแล้ว
+            completedTags.push(tag);
+            input.value = completedTags.join(', ') + ', '; // ไม่เอาคำพิมพ์เดิม แค่ tags ที่เสร็จเท่านั้น
+            const container = document.getElementById('tagSuggestions');
+            container.classList.add('hidden');
+            container.classList.remove('show-dropdown');
+            container.style.position = '';
+            container.style.top = '';
+            container.style.left = '';
+            container.style.width = '';
+            currentTagIndex = -1;
+            input.focus();
+            showTagSuggestions(); // แสดง suggestions อีกครั้ง
+        }
+
+        // ปิดเมนูแนะนำแท็กเมื่อคลิกที่อื่น
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#eTags') && !e.target.closest('#tagSuggestions')) {
+                const container = document.getElementById('tagSuggestions');
+                container.classList.add('hidden');
+                container.classList.remove('show-dropdown');
+                container.style.position = '';
+                container.style.top = '';
+                container.style.left = '';
+                container.style.width = '';
+            }
+        });
+
 
         function openEditModal(id = null) {
             const modal = document.getElementById('editModal');
@@ -1708,7 +1926,7 @@
             const cats = [...new Set(sortedCards.map(c => c.category))].filter(c => c); // Filter out empty categories
             const catDropdown = document.getElementById('catDropdown');
             if(catDropdown) {
-                catDropdown.innerHTML = cats.map(c => `<div class="p-3 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl cursor-pointer" onmousedown="selectCat('${c.replace(/'/g, "\\'")}')">${c}</div>`).join('');
+                catDropdown.innerHTML = cats.map(c => `<div class="cat-item p-3 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl cursor-pointer transition-colors" onmousedown="selectCat('${c.replace(/'/g, "\\'")}')">${c}</div>`).join('');
             }
             
             const eCatInput = document.getElementById('eCat');
@@ -2000,11 +2218,17 @@
             const dropdown = document.getElementById(`bulkCatDropdown-${idx}`);
             if (!dropdown) return;
 
+            // ปิด bulk category dropdown อื่นทั้งหมดก่อน เพื่อไม่ให้เปิดซ้อนกัน
+            document.querySelectorAll('[id^="bulkCatDropdown-"]').forEach(el => {
+                if (el !== dropdown) el.classList.add('hidden');
+            });
+            window[`bulkCatIndex_${idx}`] = -1;
+
             const sortedCards = [...flashcards].sort((a, b) => b.id - a.id);
             const cats = [...new Set(sortedCards.map(c => c.category))].filter(c => c);
 
             dropdown.innerHTML = cats.map(c => 
-                `<div class="p-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg cursor-pointer" onmousedown="selectBulkCat(${idx}, '${c.replace(/'/g, "\\'")}')">${c}</div>`
+                `<div class="bulk-cat-item p-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg cursor-pointer transition-colors" onmousedown="selectBulkCat(${idx}, '${c.replace(/'/g, "\\'")}')" data-cat="${c}">${c}</div>`
             ).join('');
             
             dropdown.classList.remove('hidden');
@@ -2013,7 +2237,10 @@
 
         function closeBulkCatDropdown(idx) {
             const dropdown = document.getElementById(`bulkCatDropdown-${idx}`);
-            if (dropdown) setTimeout(() => dropdown.classList.add('hidden'), 200);
+            if (dropdown) setTimeout(() => {
+                dropdown.classList.add('hidden');
+                window[`bulkCatIndex_${idx}`] = -1;
+            }, 200);
         }
 
         function filterBulkCatDropdown(idx) {
@@ -2023,16 +2250,13 @@
 
             const filter = input.value.toLowerCase();
             const items = dropdown.children;
-            let hasVisibleItems = false;
             for (const item of items) {
                 if (item.textContent.toLowerCase().includes(filter)) {
                     item.style.display = '';
-                    hasVisibleItems = true;
                 } else {
                     item.style.display = 'none';
                 }
             }
-            if(hasVisibleItems) dropdown.classList.remove('hidden');
         }
 
         function selectBulkCat(idx, catValue) {
@@ -2041,6 +2265,59 @@
             if(input) input.value = catValue;
             if(dropdown) dropdown.classList.add('hidden');
         }
+
+        // ฟังก์ชั่นจัดการ keyboard navigation สำหรับ Bulk Category Dropdown
+        function handleBulkCatKeydown(e, idx) {
+            const dropdown = document.getElementById(`bulkCatDropdown-${idx}`);
+            
+            if (!dropdown || dropdown.classList.contains('hidden')) return;
+            
+            const items = Array.from(dropdown.children).filter(item => item.style.display !== 'none');
+            if (items.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                window[`bulkCatIndex_${idx}`] = (window[`bulkCatIndex_${idx}`] !== undefined ? window[`bulkCatIndex_${idx}`] : -1) + 1;
+                if (window[`bulkCatIndex_${idx}`] >= items.length) window[`bulkCatIndex_${idx}`] = 0;
+                updateBulkCatHighlight(idx, items);
+            } 
+            else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                window[`bulkCatIndex_${idx}`] = (window[`bulkCatIndex_${idx}`] !== undefined ? window[`bulkCatIndex_${idx}`] : -1) - 1;
+                if (window[`bulkCatIndex_${idx}`] < 0) window[`bulkCatIndex_${idx}`] = items.length - 1;
+                updateBulkCatHighlight(idx, items);
+            } 
+            else if (e.key === 'Enter') {
+                e.preventDefault();
+                const currentIdx = window[`bulkCatIndex_${idx}`];
+                if (currentIdx !== undefined && currentIdx > -1 && items[currentIdx]) {
+                    items[currentIdx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+                    window[`bulkCatIndex_${idx}`] = -1; // Reset index
+                }
+            }
+            else if (e.key === 'Escape') {
+                closeBulkCatDropdown(idx);
+                window[`bulkCatIndex_${idx}`] = -1;
+            }
+        }
+
+        // ฟังก์ชั่นเปลี่ยนสีไฮไลต์สำหรับ Bulk Category
+        function updateBulkCatHighlight(idx, items) {
+            const currentIdx = window[`bulkCatIndex_${idx}`] ?? -1;
+            items.forEach((item, i) => {
+                if (i === currentIdx) {
+                    item.classList.add('bg-indigo-500', 'text-white');
+                    item.classList.remove('text-slate-600', 'dark:text-slate-300');
+                } else {
+                    item.classList.remove('bg-indigo-500', 'text-white');
+                    item.classList.add('text-slate-600', 'dark:text-slate-300');
+                }
+                if (i === currentIdx) {
+                    item.scrollIntoView({ block: 'nearest' });
+                }
+            });
+        }
+
 
         function openBulkModal() {
             document.getElementById('bulkModal').classList.remove('hidden');
@@ -2100,41 +2377,64 @@
             document.querySelectorAll('.bulk-row').forEach(r => r.style.gridTemplateColumns = cols);
         }
 
-        function showBulkTagSuggestions(input) {
-    const container = input.nextElementSibling;
-    const fullVal = input.value;
-    const parts = fullVal.split(',');
-    const currentPart = parts[parts.length - 1].trim().toLowerCase();
-    
-    currentBulkTagIndex = -1; // Reset ตำแหน่งเลือกทุกครั้งที่พิมพ์ใหม่
+        function getRecentlyUsedTags(limit = 5) {
+            // นับการใช้งานแท็กแต่ละอันและเรียงตามจำนวนการใช้งาน
+            const tagUsage = {};
+            flashcards.forEach(c => {
+                c.tags && c.tags.forEach(t => {
+                    tagUsage[t] = (tagUsage[t] || 0) + 1;
+                });
+            });
+            
+            // เรียงลำดับจากมากไปน้อย และส่งคืนเฉพาะ limit อันแรก
+            return Object.entries(tagUsage)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, limit)
+                .map(entry => entry[0]);
+        }
 
-    // ดึงแท็กทั้งหมดที่มีในระบบ
-    const allTags = [...new Set(flashcards.flatMap(c => c.tags || []))];
-    
-    if (!currentPart) {
-        container.classList.add('hidden');
-        return;
-    }
+        function showBulkTagSuggestions(input, onFocus = false) {
+            const container = input.nextElementSibling;
+            const fullVal = input.value;
+            const parts = fullVal.split(',');
+            const currentPart = parts[parts.length - 1].trim().toLowerCase();
+            
+            currentBulkTagIndex = -1; // Reset ตำแหน่งเลือกทุกครั้งที่พิมพ์ใหม่
 
-    const matches = allTags.filter(t => t.toLowerCase().includes(currentPart) && !parts.map(p=>p.trim().toLowerCase()).slice(0,-1).includes(t.toLowerCase()));
+            // ดึงแท็กทั้งหมดที่มีในระบบ
+            const allTags = [...new Set(flashcards.flatMap(c => c.tags || []))];
+            
+            // ถ้าคลิก/focus และยังไม่ได้พิมพ์ ให้แสดง 5 tags ที่ใช้ล่าสุด
+            let matches = [];
+            if (onFocus && !currentPart) {
+                matches = getRecentlyUsedTags(5);
+            } else if (currentPart) {
+                // ถ้ามีการพิมพ์ ให้ filter ตามตัวหนังสือ
+                matches = allTags.filter(t => t.toLowerCase().includes(currentPart) && !parts.map(p=>p.trim().toLowerCase()).slice(0,-1).includes(t.toLowerCase()));
+            } else {
+                container.classList.add('hidden');
+                return;
+            }
 
-    if (matches.length > 0) {
-        container.innerHTML = matches.map(t => `
-            <div class="tag-suggestion-item px-3 py-2 text-xs font-bold border-b dark:border-slate-700 last:border-0 hover:bg-[#6366f1] hover:text-white cursor-pointer transition-colors" 
-                 onclick="selectBulkTag(this, '${t}')">${t}</div>
-        `).join('');
-        container.classList.remove('hidden');
-    } else {
-        container.classList.add('hidden');
-    }
-}
+            if (matches.length > 0) {
+                container.innerHTML = matches.map(t => `
+                    <div class="tag-suggestion-item px-3 py-2 text-xs font-bold border-b dark:border-slate-700 last:border-0 hover:bg-[#6366f1] hover:text-white cursor-pointer transition-colors" 
+                         onclick="selectBulkTag(this, '${t}')">${t}</div>
+                `).join('');
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
 
         function selectBulkTag(item, tag) {
             const container = item.parentElement;
             const input = container.previousElementSibling;
-            const parts = input.value.split(',');
-            parts[parts.length - 1] = ' ' + tag;
-            input.value = parts.join(',').trim() + ', ';
+            const fullVal = input.value;
+            const parts = fullVal.split(',');
+            const completedTags = parts.slice(0, -1).map(p => p.trim()).filter(p => p); // tags ที่เสร็จสิ้นแล้ว
+            completedTags.push(tag);
+            input.value = completedTags.join(', ') + ', '; // ไม่เอาคำพิมพ์เดิม แค่ tags ที่เสร็จเท่านั้น
             container.classList.add('hidden');
             input.focus();
         }
@@ -2163,8 +2463,8 @@
         <input type="text" data-i18n-placeholder="placeholder_volcab_meaning" placeholder="${t('placeholder_volcab_meaning')}" class="b-desc w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-1 focus:ring-indigo-500" value="${data.desc||''}">
         <input type="text" data-i18n-placeholder="placeholder_volcab_reading" placeholder="${t('placeholder_volcab_reading')}" class="b-cell-reading ${isReading} b-reading w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-1 focus:ring-indigo-500 text-xs" value="${data.reading||''}">
         <div class="b-cell-cat ${isCat} relative">
-            <input type="text" id="b-cat-${idx}" onfocus="openBulkCatDropdown(${idx})" onblur="closeBulkCatDropdown(${idx})" oninput="filterBulkCatDropdown(${idx})" class="b-cat w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-1 focus:ring-indigo-500 text-xs font-bold text-indigo-500" value="${data.cat||''}" placeholder="${t('placeholder_volcab_category')}" autocomplete="off">
-            <div id="bulkCatDropdown-${idx}" class="hidden absolute top-full mt-1 w-full max-h-40 overflow-y-auto custom-scrollbar bg-white dark:bg-slate-900 rounded-xl shadow-xl border dark:border-slate-800 p-2 z-50">
+            <input type="text" id="b-cat-${idx}" onfocus="openBulkCatDropdown(${idx})" onblur="closeBulkCatDropdown(${idx})" oninput="filterBulkCatDropdown(${idx})" onkeydown="handleBulkCatKeydown(event, ${idx})" class="b-cat w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-1 focus:ring-indigo-500 text-xs font-bold text-indigo-500" value="${data.cat||''}" placeholder="${t('placeholder_volcab_category')}" autocomplete="off">
+            <div id="bulkCatDropdown-${idx}" class="hidden absolute top-full mt-1 w-full max-h-40 overflow-y-auto custom-scrollbar bg-white dark:bg-slate-900 rounded-xl shadow-xl border dark:border-slate-800 p-2 z-[999]">
                 <!-- Bulk category items will be injected here -->
             </div>
         </div>
@@ -2173,11 +2473,12 @@
             <input type="text" 
                    data-i18n-placeholder="placeholder_volcab_tag"
                    placeholder="${t('placeholder_volcab_tag')}" 
+                   onfocus="showBulkTagSuggestions(this, true)" 
                    oninput="showBulkTagSuggestions(this)" 
                    onkeydown="handleBulkTagKeydown(event, this)" 
                    class="b-tag w-full p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border-none outline-none focus:ring-1 focus:ring-indigo-500 text-xs text-purple-500 font-bold" 
                    value="${data.tag||''}">
-            <div class="bulk-tag-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-white dark:bg-slate-800 rounded-xl shadow-xl overflow-hidden border dark:border-slate-700 z-50">
+            <div class="bulk-tag-suggestions hidden absolute left-0 right-0 top-full mt-1 bg-white dark:bg-slate-800 rounded-xl shadow-xl overflow-hidden border dark:border-slate-700 z-[999]">
             </div>
         </div>
 
